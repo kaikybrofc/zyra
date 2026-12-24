@@ -245,6 +245,16 @@ export async function useRedisAuthState(connectionId?: string): Promise<RedisAut
         return pipeline.exec()
       }, undefined)
     },
+
+    /**
+     * Lista os IDs de um tipo de chave sem ler os valores.
+     * Usado pelo Baileys >= 7.2 para limpar registros `message-secret` de
+     * chats apagados/limpos e para descobrir dispositivos de sessões legadas.
+     */
+    listIds: async function* (type) {
+      const ids = await withRedis((redisClient) => redisClient.hKeys(redisKeysKey(type)), [] as string[])
+      yield* ids
+    },
   }
 
   /**

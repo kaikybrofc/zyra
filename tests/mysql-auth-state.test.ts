@@ -57,6 +57,7 @@ const redisClient = {
   hmGet: vi.fn(async (_key: string, ids: string[]) => ids.map(() => null)),
   hSet: vi.fn(async () => undefined),
   hDel: vi.fn(async () => undefined),
+  hKeys: vi.fn(async (_key: string) => [] as string[]),
   multi: vi.fn(() => ({
     hSet: vi.fn().mockReturnThis(),
     hDel: vi.fn().mockReturnThis(),
@@ -197,5 +198,29 @@ describe('mysql-auth-state', () => {
     const { state } = await useMysqlAuthState('conn')
 
     expect(state.creds.advSecretKey).toBe(redisCreds.advSecretKey)
+  })
+
+  it('lista ids de um tipo de chave via listIds (message-secret)', async () => {
+    mysqlCredsSerialized = serialize(initAuthCreds())
+    pool.execute.mockImplementation(async (sql: string, params?: unknown[]) => {
+      queries.push({ sql, params })
+      if (sql.includes('SELECT creds_json')) {
+        return [[{ creds_json: mysqlCredsSerialized }] as unknown[], []]
+      }
+      if (sql.includes('SELECT key_id FROM signal_keys')) {
+        return [[{ key_id: 'chat-a:msg-1' }, { key_id: 'chat-b:msg-2' }] as unknown[], []]
+      }
+      return [[], []]
+    })
+
+    const { useMysqlAuthState } = await import('../src/core/auth/mysql-auth-state.ts')
+    const { state } = await useMysqlAuthState('conn')
+
+    const ids: string[] = []
+    for await (const id of state.keys.listIds!('message-secret')) ids.push(id)
+
+    expect(ids).toEqual(['chat-a:msg-1', 'chat-b:msg-2'])
+    const select = queries.find((query) => query.sql.includes('SELECT key_id FROM signal_keys'))
+    expect(select?.params).toEqual(['conn', 'message-secret'])
   })
 })

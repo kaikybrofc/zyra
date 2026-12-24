@@ -64,11 +64,11 @@
   },
   "dependencies": {
     "@hapi/boom": "^10.0.1",
-    "baileys": "npm:@whiskeysockets/baileys@7.0.0-rc14",
+    "baileys": "npm:@whiskeysockets/baileys@7.3.0",
     "baileys-antiban": "^4.6.0",
     "dotenv": "^16.4.5",
     "fflate": "^0.8.2",
-    "libsignal": "^6.0.0",
+    "libsignal": "^7.0.1",
     "link-preview-js": "5.0.0",
     "linkifyjs": "^4.3.3",
     "logform": "^2.7.0",
@@ -110,7 +110,7 @@
     "parse5": "8.1.1"
   },
   "allowScripts": {
-    "@whiskeysockets/baileys@7.0.0-rc14": true,
+    "@whiskeysockets/baileys@7.3.0": true,
     "esbuild@0.28.1": true,
     "protobufjs@7.6.5": true
   }
