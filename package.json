@@ -93,7 +93,7 @@
   },
   "overrides": {
     "vite": "8.3.8",
-    "basic-ftp": "^6.2.3",
+    "basic-ftp": "^6.2.8",
     "js-yaml": "^4.3.2",
     "braces": "^3.0.3",
     "protobufjs": "7.6.5",
