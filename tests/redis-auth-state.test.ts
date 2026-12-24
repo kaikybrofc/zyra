@@ -57,6 +57,7 @@ const redisClient = {
   hmGet: vi.fn(async (_key: string, ids: string[]) => ids.map(() => null)),
   hSet: vi.fn(async () => undefined),
   hDel: vi.fn(async () => undefined),
+  hKeys: vi.fn(async (_key: string) => [] as string[]),
   multi: vi.fn(() => ({
     hSet: vi.fn().mockReturnThis(),
     hDel: vi.fn().mockReturnThis(),
@@ -103,5 +104,20 @@ describe('redis-auth-state', () => {
     await useRedisAuthState('conn')
 
     expect(redisStore.get(credsKey)).toBe(serialize(good))
+  })
+
+  it('lista ids de um tipo de chave via listIds (message-secret)', async () => {
+    const creds = initAuthCreds()
+    redisStore.set(`${getRedisNamespace('conn')}:creds`, serialize(creds))
+    redisClient.hKeys.mockResolvedValueOnce(['chat-a:msg-1', 'chat-b:msg-2'])
+
+    const { useRedisAuthState } = await import('../src/core/auth/redis-auth-state.ts')
+    const { state } = await useRedisAuthState('conn')
+
+    const ids: string[] = []
+    for await (const id of state.keys.listIds!('message-secret')) ids.push(id)
+
+    expect(ids).toEqual(['chat-a:msg-1', 'chat-b:msg-2'])
+    expect(redisClient.hKeys).toHaveBeenCalledWith(`${getRedisNamespace('conn')}:keys:message-secret`)
   })
 })

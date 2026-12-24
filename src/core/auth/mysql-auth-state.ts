@@ -380,6 +380,28 @@ export async function useMysqlAuthState(connectionId?: string): Promise<MysqlAut
         }, null)
       }
     },
+
+    /**
+     * Lista os IDs de um tipo de chave sem ler os valores.
+     * Usado pelo Baileys >= 7.2 para limpar registros `message-secret` de
+     * chats apagados/limpos e para descobrir dispositivos de sessões legadas.
+     * MySQL é a fonte primária; sem ele, cai para as chaves do Redis (L1).
+     */
+    listIds: async function* (type) {
+      type IdRow = RowDataPacket & { key_id: string }
+      const rows = await withMysql<IdRow[] | null>(async (client) => {
+        const [mysqlRows] = await client.execute<IdRow[]>(`SELECT key_id FROM signal_keys WHERE connection_id = ? AND key_type = ?`, [resolvedConnectionId, type])
+        return mysqlRows
+      }, null)
+
+      if (rows) {
+        yield* rows.map((row) => row.key_id)
+        return
+      }
+
+      const ids = await withRedis((client) => client.hKeys(redisKeysKey(type)), [] as string[])
+      yield* ids
+    },
   }
 
   const saveCreds = async () => {
