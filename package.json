@@ -72,7 +72,7 @@
     "link-preview-js": "5.0.0",
     "linkifyjs": "^4.3.3",
     "logform": "^2.7.0",
-    "mysql2": "^3.20.0",
+    "mysql2": "^3.27.0",
     "pm2": "^7.0.0",
     "qrcode-terminal": "^0.12.0",
     "redis": "^4.6.13",
@@ -92,7 +92,7 @@
     "vitest": "^4.1.8"
   },
   "overrides": {
-    "vite": "8.3.4",
+    "vite": "8.3.8",
     "basic-ftp": "^6.2.3",
     "js-yaml": "^4.3.2",
     "braces": "^3.0.3",
@@ -106,7 +106,8 @@
         "ws": "7.5.11"
       }
     },
-    "link-preview-js": "5.0.0"
+    "link-preview-js": "5.0.0",
+    "parse5": "8.1.1"
   },
   "allowScripts": {
     "@whiskeysockets/baileys@7.0.0-rc14": true,
